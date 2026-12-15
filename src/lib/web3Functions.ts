@@ -18,11 +18,3 @@ export async function readSmartContract(
 
   return String(result);
 }
-
-export function writeSmartContract(
-  contractAddress: Address,
-  contractName: string,
-  functionName: string,
-) {
-  const abi = loadABI(contractName);
-}

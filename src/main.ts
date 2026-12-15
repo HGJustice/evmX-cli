@@ -1,4 +1,7 @@
-import { intro, outro, select } from "@clack/prompts";
+import { intro, outro, select, text } from "@clack/prompts";
+import { readSmartContract } from "./lib/web3Functions";
+import { getAddress } from "viem";
+import { readABI } from "./lib/fileFunctions";
 
 intro("evmX: EVM toolkit");
 
@@ -19,4 +22,46 @@ const job = await select({
   ],
 });
 
-outro();
+switch (job) {
+  case "deploy":
+    console.log("deployyyy");
+    break;
+  case "write":
+    console.log("writeeeee");
+    break;
+  case "read": {
+    const smartContractAddress = await text({
+      message: "Smart Contract address?",
+      placeholder: "0x...",
+      validate(value: any) {
+        if (value.length === 0) return `Address can't be empty`;
+      },
+    });
+    const smartContractName = await text({
+      message: "Smart Contract name?",
+      placeholder: "MarketplaceContract",
+      validate(value: any) {
+        if (value.length === 0) return `Contract name can't be empty`;
+      },
+    });
+
+    const listFunctions = readABI(String(smartContractName), false);
+    const functionName = await select({
+      message: "Which function?",
+      options: listFunctions.map((fn) => ({
+        value: fn.functionName,
+        label: fn.functionName,
+      })),
+    });
+
+    const result = await readSmartContract(
+      getAddress(String(smartContractAddress)),
+      String(smartContractName),
+      String(functionName),
+    );
+    console.log(result);
+    break;
+  }
+}
+
+outro("Thats all folks...");
