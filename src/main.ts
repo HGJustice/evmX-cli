@@ -1,7 +1,7 @@
 import { intro, outro, select, text } from "@clack/prompts";
 import { readSmartContract } from "./lib/web3Functions";
 import { getAddress } from "viem";
-import { readABI } from "./lib/fileFunctions";
+import { readABI, getFunctionArguments } from "./lib/fileFunctions";
 
 intro("evmX: EVM toolkit");
 
@@ -46,6 +46,7 @@ switch (job) {
     });
 
     const listFunctions = readABI(String(smartContractName), false);
+
     const functionName = await select({
       message: "Which function?",
       options: listFunctions.map((fn) => ({
@@ -54,10 +55,17 @@ switch (job) {
       })),
     });
 
+    const selectedFunction = listFunctions.find(
+      (fn) => fn.functionName === functionName,
+    )!;
+
+    const args = await getFunctionArguments(selectedFunction);
+
     const result = await readSmartContract(
       getAddress(String(smartContractAddress)),
       String(smartContractName),
       String(functionName),
+      args,
     );
     console.log(result);
     break;
@@ -65,3 +73,4 @@ switch (job) {
 }
 
 outro("Thats all folks...");
+//UserManagement

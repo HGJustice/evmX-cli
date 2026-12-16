@@ -6,6 +6,7 @@ export async function readSmartContract(
   contractAddress: Address,
   contractName: string,
   functionName: string,
+  args: String[],
 ): Promise<string> {
   const abi = loadABI(contractName);
 
@@ -13,7 +14,7 @@ export async function readSmartContract(
     address: contractAddress,
     abi,
     functionName,
-    args: [],
+    args,
   });
 
   return String(result);

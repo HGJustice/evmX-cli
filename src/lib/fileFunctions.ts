@@ -1,5 +1,6 @@
 import * as fs from "fs";
 import type { ABIFunction } from "../types/ABIFunction";
+import { text } from "@clack/prompts";
 
 export function loadABI(contractName: string): any[] {
   const filePath = `src/out/${contractName}.sol/${contractName}.json`;
@@ -46,4 +47,22 @@ export function readABI(contractName: string, write: boolean): ABIFunction[] {
     }
   }
   return functions;
+}
+
+export async function getFunctionArguments(
+  abiFunction: ABIFunction,
+): Promise<string[]> {
+  const userInput: string[] = [];
+
+  for (const [paramName, paramType] of abiFunction.functionParameters) {
+    const userValue = await text({
+      message: `Enter values for ${paramName} ${paramType}`,
+      validate(value: any) {
+        if (value.length === 0) return `Function arugments cannot be empty`;
+      },
+    });
+    userInput.push(String(userValue));
+  }
+
+  return userInput;
 }
