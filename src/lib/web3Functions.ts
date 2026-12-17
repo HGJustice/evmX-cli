@@ -7,15 +7,13 @@ export async function readSmartContract(
   contractName: string,
   functionName: string,
   args: String[],
-): Promise<string> {
+): Promise<unknown> {
   const abi = loadABI(contractName);
 
-  const result = await blockchainClient.readContract({
+  return await blockchainClient.readContract({
     address: contractAddress,
     abi,
     functionName,
     args,
   });
-
-  return String(result);
 }

@@ -15,12 +15,14 @@ export function readABI(contractName: string, write: boolean): ABIFunction[] {
   for (const item of abi) {
     if (item["type"] == "function") {
       const parameters: [string, string][] = [];
+      const structReturn: [string, string][] = [];
       const returnTypes: string[] = [];
 
       const functionName = item["name"];
       const functionMutability = item["stateMutability"];
       const inputs = item["inputs"];
       const outputs = item["outputs"];
+      const structComponents = item["components"];
 
       for (const input of inputs) {
         const paramName: string = input["name"];
@@ -31,6 +33,14 @@ export function readABI(contractName: string, write: boolean): ABIFunction[] {
       for (const output of outputs) {
         const returnType: string = output["type"];
         returnTypes.push(returnType);
+
+        if (returnType.startsWith("tuple")) {
+          for (const component of output["components"]) {
+            const componenetName: string = component["name"];
+            const componentType: string = component["type"];
+            structReturn.push([componenetName, componentType]);
+          }
+        }
       }
 
       const filter1 = write ? "nonpayable" : "view";
@@ -41,6 +51,7 @@ export function readABI(contractName: string, write: boolean): ABIFunction[] {
           functionName,
           functionParameters: parameters,
           functionReturnType: returnTypes,
+          functionStructReturnType: structReturn,
         };
         functions.push(func);
       }
