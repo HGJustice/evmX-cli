@@ -1,6 +1,5 @@
 import * as fs from "fs";
 import type { ABIFunction } from "../types/ABIFunction";
-import { text } from "@clack/prompts";
 
 export function loadABI(contractName: string): any[] {
   const filePath = `src/out/${contractName}.sol/${contractName}.json`;
@@ -8,7 +7,7 @@ export function loadABI(contractName: string): any[] {
   return JSON.parse(loadedConfig)["abi"];
 }
 
-export function readABI(contractName: string, write: boolean): ABIFunction[] {
+export function readABI(contractName: string, isWrite: boolean): ABIFunction[] {
   const abi = loadABI(contractName);
   const functions: ABIFunction[] = [];
 
@@ -22,7 +21,6 @@ export function readABI(contractName: string, write: boolean): ABIFunction[] {
       const functionMutability = item["stateMutability"];
       const inputs = item["inputs"];
       const outputs = item["outputs"];
-      const structComponents = item["components"];
 
       for (const input of inputs) {
         const paramName: string = input["name"];
@@ -43,8 +41,8 @@ export function readABI(contractName: string, write: boolean): ABIFunction[] {
         }
       }
 
-      const filter1 = write ? "nonpayable" : "view";
-      const filter2 = write ? "payable" : "pure";
+      const filter1 = isWrite ? "nonpayable" : "view";
+      const filter2 = isWrite ? "payable" : "pure";
 
       if (functionMutability == filter1 || functionMutability == filter2) {
         const func: ABIFunction = {
@@ -58,22 +56,4 @@ export function readABI(contractName: string, write: boolean): ABIFunction[] {
     }
   }
   return functions;
-}
-
-export async function getFunctionArguments(
-  abiFunction: ABIFunction,
-): Promise<string[]> {
-  const userInput: string[] = [];
-
-  for (const [paramName, paramType] of abiFunction.functionParameters) {
-    const userValue = await text({
-      message: `Enter values for ${paramName} ${paramType}`,
-      validate(value: any) {
-        if (value.length === 0) return `Function arugments cannot be empty`;
-      },
-    });
-    userInput.push(String(userValue));
-  }
-
-  return userInput;
 }

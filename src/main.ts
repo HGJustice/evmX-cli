@@ -1,7 +1,12 @@
-import { intro, outro, select, text } from "@clack/prompts";
+import { intro, outro, select } from "@clack/prompts";
 import { readSmartContract } from "./lib/web3Functions";
-import { getAddress } from "viem";
-import { readABI, getFunctionArguments } from "./lib/fileFunctions";
+import { readABI } from "./lib/fileFunctions";
+import {
+  getSmartContractAddress,
+  getSmartContractName,
+  selectSmartContractFunction,
+  getFunctionArguments,
+} from "./lib/promptFunctions";
 
 intro("evmX: EVM toolkit");
 
@@ -30,47 +35,23 @@ switch (job) {
     console.log("writeeeee");
     break;
   case "read": {
-    const smartContractAddress = await text({
-      message: "Smart Contract address?",
-      placeholder: "0x...",
-      validate(value: any) {
-        if (value.length === 0) return `Address can't be empty`;
-      },
-    });
-    const smartContractName = await text({
-      message: "Smart Contract name?",
-      placeholder: "MarketplaceContract",
-      validate(value: any) {
-        if (value.length === 0) return `Contract name can't be empty`;
-      },
-    });
+    const smartContractAddress = await getSmartContractAddress();
+    const smartContractName = await getSmartContractName();
 
-    const listFunctions = readABI(String(smartContractName), false);
-
-    const functionName = await select({
-      message: "Which function?",
-      options: listFunctions.map((fn) => ({
-        value: fn.functionName,
-        label: fn.functionName,
-      })),
-    });
-
-    const selectedFunction = listFunctions.find(
-      (fn) => fn.functionName === functionName,
-    )!;
+    const listFunctions = readABI(smartContractName, false);
+    const [selectedFunction, functionName] =
+      await selectSmartContractFunction(listFunctions);
 
     const args = await getFunctionArguments(selectedFunction);
-
-    const result = await readSmartContract(
-      getAddress(String(smartContractAddress)),
-      String(smartContractName),
-      String(functionName),
+    const readResult = await readSmartContract(
+      smartContractAddress,
+      smartContractName,
+      functionName,
       args,
     );
-    console.log(result);
+    console.log(readResult);
     break;
   }
 }
 
 outro("Thats all folks...");
-//UserManagement
