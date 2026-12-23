@@ -1,5 +1,5 @@
-import { intro, outro, select } from "@clack/prompts";
-import { readSmartContract } from "./lib/web3Functions";
+import { cancel, intro, outro, select } from "@clack/prompts";
+import { readSmartContract, writeSmartContract } from "./lib/web3Functions";
 import { readABI } from "./lib/fileFunctions";
 import {
   getSmartContractAddress,
@@ -7,6 +7,8 @@ import {
   selectSmartContractFunction,
   getFunctionArguments,
 } from "./lib/promptFunctions";
+import { ABINotFoundError } from "./lib/errors";
+import { BaseError } from "viem";
 
 intro("evmX: EVM toolkit");
 
@@ -27,30 +29,54 @@ const job = await select({
   ],
 });
 
-switch (job) {
-  case "deploy":
-    console.log("deployyyy");
-    break;
-  case "write":
-    console.log("writeeeee");
-    break;
-  case "read": {
-    const smartContractAddress = await getSmartContractAddress();
-    const smartContractName = await getSmartContractName();
+try {
+  switch (job) {
+    case "deploy":
+      console.log("deployyyy");
+      break;
+    case "write":
+      const smartContractAddress = await getSmartContractAddress();
+      const smartContractName = await getSmartContractName();
 
-    const listFunctions = readABI(smartContractName, false);
-    const [selectedFunction, functionName] =
-      await selectSmartContractFunction(listFunctions);
+      const listFunctions = readABI(smartContractName, "WRITE");
+      const [selectedFunction, functionName] =
+        await selectSmartContractFunction(listFunctions);
 
-    const args = await getFunctionArguments(selectedFunction);
-    const readResult = await readSmartContract(
-      smartContractAddress,
-      smartContractName,
-      functionName,
-      args,
-    );
-    console.log(readResult);
-    break;
+      const args = await getFunctionArguments(selectedFunction);
+      const writeResult = await writeSmartContract(
+        smartContractAddress,
+        smartContractName,
+        functionName,
+        args,
+      );
+      console.log(writeResult);
+      break;
+    case "read": {
+      const smartContractAddress = await getSmartContractAddress();
+      const smartContractName = await getSmartContractName();
+
+      const listFunctions = readABI(smartContractName, "READ");
+      const [selectedFunction, functionName] =
+        await selectSmartContractFunction(listFunctions);
+
+      const args = await getFunctionArguments(selectedFunction);
+      const readResult = await readSmartContract(
+        smartContractAddress,
+        smartContractName,
+        functionName,
+        args,
+      );
+      console.log(readResult);
+      break;
+    }
+  }
+} catch (error) {
+  if (error instanceof ABINotFoundError) {
+    cancel(error.message);
+  } else if (error instanceof BaseError) {
+    cancel(error.shortMessage);
+  } else {
+    throw error;
   }
 }
 

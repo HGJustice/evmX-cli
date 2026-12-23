@@ -1,18 +1,23 @@
 import * as fs from "fs";
 import type { ABIFunction } from "../types/ABIFunction";
+import { ABINotFoundError } from "./errors";
+
+type Action = "WRITE" | "READ";
 
 export function loadABI(contractName: string): any[] {
   const filePath = `src/out/${contractName}.sol/${contractName}.json`;
-  const loadedConfig = fs.readFileSync(filePath, "utf-8");
-  return JSON.parse(loadedConfig)["abi"];
+  if (!fs.existsSync(filePath)) {
+    throw new ABINotFoundError(`File path ${filePath} does not exisit`);
+  }
+  return JSON.parse(fs.readFileSync(filePath, "utf-8"))["abi"];
 }
 
-export function readABI(contractName: string, isWrite: boolean): ABIFunction[] {
+export function readABI(contractName: string, action: Action): ABIFunction[] {
   const abi = loadABI(contractName);
   const functions: ABIFunction[] = [];
 
   for (const item of abi) {
-    if (item["type"] == "function") {
+    if (item["type"] === "function") {
       const parameters: [string, string][] = [];
       const structReturn: [string, string][] = [];
       const returnTypes: string[] = [];
@@ -40,9 +45,8 @@ export function readABI(contractName: string, isWrite: boolean): ABIFunction[] {
           }
         }
       }
-
-      const filter1 = isWrite ? "nonpayable" : "view";
-      const filter2 = isWrite ? "payable" : "pure";
+      const filter1 = action === "WRITE" ? "nonpayable" : "view";
+      const filter2 = action === "WRITE" ? "payable" : "pure";
 
       if (functionMutability == filter1 || functionMutability == filter2) {
         const func: ABIFunction = {
