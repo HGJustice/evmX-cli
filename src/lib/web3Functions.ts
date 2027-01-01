@@ -1,6 +1,24 @@
-import { blockchainClient, walletClient } from "../constants/nodeProvider";
-import { loadABI } from "./fileFunctions";
+import {
+  blockchainClient,
+  walletClient,
+  account,
+} from "../constants/nodeProvider";
+import { loadABI, loadBytecode } from "./fileFunctions";
 import type { Address } from "viem";
+
+export async function deploySmartContract(
+  contractName: string,
+): Promise<unknown> {
+  const abi = loadABI(contractName);
+  const bytecode = loadBytecode(contractName);
+
+  return await walletClient.deployContract({
+    abi,
+    account,
+    bytecode,
+    chain: null,
+  });
+}
 
 export async function readSmartContract(
   contractAddress: Address,

@@ -1,8 +1,10 @@
 import * as fs from "fs";
 import type { ABIFunction } from "../types/ABIFunction";
-import { ABINotFoundError } from "./errors";
+import { ABINotFoundError, BytecodeNotFoundError } from "./errors";
 
-type Action = "WRITE" | "READ";
+type SmartContractAction = "WRITE" | "READ";
+
+type FileAction = "ABI" | "BYTECODE";
 
 export function loadABI(contractName: string): any[] {
   const filePath = `src/out/${contractName}.sol/${contractName}.json`;
@@ -12,7 +14,19 @@ export function loadABI(contractName: string): any[] {
   return JSON.parse(fs.readFileSync(filePath, "utf-8"))["abi"];
 }
 
-export function readABI(contractName: string, action: Action): ABIFunction[] {
+export function loadBytecode(contractName: string) {
+  const filePath = `src/out/${contractName}.sol/${contractName}.json`;
+  if (!fs.existsSync(filePath)) {
+    throw new BytecodeNotFoundError(`File path ${filePath} does not exisit`);
+  }
+  const data = JSON.parse(fs.readFileSync(filePath, "utf-8"))["bytecode"];
+  return data["object"];
+}
+
+export function readABI(
+  contractName: string,
+  action: SmartContractAction,
+): ABIFunction[] {
   const abi = loadABI(contractName);
   const functions: ABIFunction[] = [];
 

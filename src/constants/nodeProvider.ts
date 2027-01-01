@@ -18,7 +18,7 @@ export const blockchainClient = createPublicClient({
   transport: http(rpcURL),
 });
 
-const account = privateKeyToAccount(`0x${PK}`);
+export const account = privateKeyToAccount(`0x${PK}`);
 
 export const walletClient = createWalletClient({
   account,

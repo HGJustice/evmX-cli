@@ -1,5 +1,9 @@
 import { cancel, intro, outro, select } from "@clack/prompts";
-import { readSmartContract, writeSmartContract } from "./lib/web3Functions";
+import {
+  deploySmartContract,
+  readSmartContract,
+  writeSmartContract,
+} from "./lib/web3Functions";
 import { readABI } from "./lib/fileFunctions";
 import {
   getSmartContractAddress,
@@ -31,10 +35,13 @@ const job = await select({
 
 try {
   switch (job) {
-    case "deploy":
-      console.log("deployyyy");
+    case "deploy": {
+      const smartContractName = await getSmartContractName();
+      const deployResult = await deploySmartContract(smartContractName);
+      console.log(deployResult);
       break;
-    case "write":
+    }
+    case "write": {
       const smartContractAddress = await getSmartContractAddress();
       const smartContractName = await getSmartContractName();
 
@@ -51,6 +58,8 @@ try {
       );
       console.log(writeResult);
       break;
+    }
+
     case "read": {
       const smartContractAddress = await getSmartContractAddress();
       const smartContractName = await getSmartContractName();
